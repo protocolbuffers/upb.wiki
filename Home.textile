@@ -70,18 +70,3 @@ Protocol Buffers has an enormous potential to be useful to users of dynamic lang
 Despite this promise, Protocol Buffers haven't seen much adoption in dynamic languages because the existing implementations aren't very efficient.  upb was designed from the outset to be an ideal implementation for supporting very fast Protocol Buffers implementations for dynamic languages.  This is much of the reason upb is focused on making the runtime dynamic and configurable (ie. no code generation), so that .proto types are easy to load at runtime and flexible in the ways you can process them.
 
 Another important feature is developing memory-management interfaces that can integrate with the memory managers of dynamic languages.  This is no easy task, because each language runtime does memory management differently.  Some use reference counting, some use garbage collection, some use a combination, and the interfaces for interacting with the memory managers are different for every runtime.  A key goal of upb was to design a memory management scheme that could gracefully integrate with all of these.
-
-h3. Design
-
-upb is designed to be a toolbox of paradigms for manipulating protocol buffer data.  upb is built in layers, and any of the layers are available for clients to use as they see fit.  For example, the lowest layer (event parsing) can be built and used completely independently of any of the layers that sit on top of it.
-
-<p align="center"><img src="http://www.reverberate.org/images/layers.png"></p>
-
-Each of these layers is documented in its own wiki page.  These wiki pages are the best way to understand the design of upb.
-
-* [[LowLevelEncodingDecoding]]
-* [[StreamParserSerializer]]
-* [[ReadOnlyMessage]]
-* [[MemoryManagedMessage]]
-* [[LanguageBindings]]
-* [[MessageDefinitionContext]]
