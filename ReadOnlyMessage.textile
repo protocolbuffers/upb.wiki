@@ -56,3 +56,19 @@ We will draw your attention to several points.
 <dt>each message carries with it "set bits" describing whether each field is set or not</dt>
 <dd>Protocol Buffers distinguish between unset fields (which automatically take the value of their default) and fields that have an explicitly set value.</dd>
 </dl>
+
+h2. Why are these messages immutable?
+
+You might wonder, given the previous definition, what about these messages is immutable (read-only).  What makes them immutable is that we have no way of tracking (at this level) the ownership of submessages, arrays, or strings.  Without this kind of memory management, we cannot support assigning to a string field, because what would we do with the string that was already there?  You might be tempted to say "free it, of course", but what if that string was also being referenced by a different protobuf?
+
+Without some memory management scheme, we cannot support mutations to string, array, or submessage members.  Mutating simple scalar data is fine and safe, even at this level.
+
+h2. So what can I do with an immutable message?
+
+With this API alone, you can:
+
+* parse a protobuf into a read-only message.
+* serialize a read-only message to a protobuf.
+* traverse the read-only message and inspect its values.
+
+In other words, this API is just right if all you want to do is parse and inspect a protobuf.  There is other functionality defined at this layer also, like the an equality test and a function for dumping to the protobuf text format.
