@@ -1,0 +1,58 @@
+<p align="center"><img src="http://www.reverberate.org/images/readonlymessage.png"></p>
+
+The read-only message layer defines an in-memory representation for protocol buffers.  This in-memory representation is very much like a C struct, in that all of its members live at a fixed offset from the beginning of the struct.  Messages can contain values, arrays, and references to other messages.
+
+If the event-based parser is like SAX, this layer is like an immutable DOM (for a mutable DOM, go one level higher).
+
+Suppose we have the protocol buffer:
+
+<pre><code>message Person {
+  string name;
+  int32 age;
+  repeated Person children;
+}</code></pre>
+
+Here is how that looks in memory:
+
+!http://www.reverberate.org/images/upb_mm.png!
+
+TODO: the above diagram needs to show:
+* msgdef pointer
+* gptr
+* set bits
+* array and string size member
+
+And here is the corresponding structure in C:
+
+<pre><code>/* Defined in upb_string.h */
+struct upb_string {
+  char *ptr;
+  uint32_t byte_len;
+};
+
+/* Emitted by the upb compiler (upbc). */
+struct Person {
+  union {
+    uint8_t bytes[1];
+    struct {
+      bool name:1;      /* = 1, optional. */
+      bool age:1;       /* = 2, optional. */
+      bool children:1;  /* = 3, repeated. */
+    } has;
+  } set_flags;
+  struct upb_string* name;
+  int32_t age;
+  UPB_MSG_ARRAY(Person)* children;
+};</code></pre>
+
+We will draw your attention to several points.
+
+<dl><dt>messages have a pointer to their definition, making them self-describing</dt>
+<dd>With only a pointer to a message, you can always get to the message's definition.</dd>
+<dt>submessages are by reference, not by value</dt>
+<dd>Notice that submessages are just pointers to other messages.  This is necessary in the general case (messages can be self-recursive, or mutually recursive, making a by-value implementation impossible).  But more importantly, it makes it possible to implement the by-reference semantics found in many common programming languages like Python, Ruby, Lua, etc.  In other words, when you say @mybar = foo.bar@, modifying @mybar@ modifies @foo.bar@ also.</dd>
+<dt>strings are delimited, not NULL-terminated</dt>
+<dd>This makes it possible to have strings that reference the middle of existing protocol buffer data, without having to overwrite that data with terminating NULL characters.</dd>
+<dt>each message carries with it "set bits" describing whether each field is set or not</dt>
+<dd>Protocol Buffers distinguish between unset fields (which automatically take the value of their default) and fields that have an explicitly set value.</dd>
+</dl>
