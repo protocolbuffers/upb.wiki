@@ -32,7 +32,7 @@ upb was designed with the belief that protobuf parsing <strong>without code gene
 Even if upb can't achieve 100% the speed of code generation in an apples-to-apples comparison, upb can come out ahead by offering the flexibility to perform optimizations that are not easy or practical with current code generation approaches.  The biggest examples are:
 
 <dl><dt>Skipping fields/submesages you don't need.</dt>
-<dd>The protobuf format makes it possible to skip submessages very efficiently.  If you are only reading a small portion of a large, nested protobuf, you can get the fields you need in orders of magnitude less time than it would take to parse the whole thing.  But in the case of a language interpreter, you might not know ahead of time what subset of the fields you want.  upb makes it possible to decide this at runtime.</dd>
+<dd>The protobuf format makes it possible to skip submessages very efficiently.  If you are only reading a small portion of a large, nested protobuf, you can get the fields you need in orders of magnitude less time than it would take to parse the whole thing.</dd>
 <dt>Lazy parsing of submessages (not implemented yet).</dt>
 <dd>A slightly different take on the previous point, it is possible to parse submessages only if/when they are accessed.  This can achieve the same speeds as the previous without requiring you to statically analyze the set of fields you need.  The downside is that parse errors surface later and unsynchronized reads are no longer thread-safe.</dd>
 <dt>Referencing input string data instead of copying.</dt>
@@ -40,7 +40,19 @@ Even if upb can't achieve 100% the speed of code generation in an apples-to-appl
 <dt>Callback/Event-based parsing</dt>
 <dd>Event-based parsing (like SAX in XML) can be much more efficient than parsing into a data structure.</dd></dl>
 
-upb is designed to be a toolbox of paradigms for manipulating protocol buffer data.  upb is built in layers, and any of the layers are available for clients to use as they see fit.
+h3. Support for Dynamic Languages
+
+The dynamic nature of upb is especially useful in the context of dynamic or interpreted languages.  upb is specifically designed to be an ideal target for dynamic language extensions.
+
+Protocol Buffers has an enormous potential to be useful to users of dynamic languages.  It provides a format that languages can use to exchange data in a very efficient way.  It provides the efficiency benefits of using built-in serialization formats like Python's "Pickle", Perl's "Storable," and Ruby's "Marshal", or JavaScript's "JSON", but with a more explicit schema and greater interoperability across languages.
+
+Despite this promise, Protocol Buffers haven't seen much adoption in dynamic languages because the existing implementations aren't very efficient.  upb was designed from the outset to be an ideal implementation for supporting very fast Protocol Buffers implementations for dynamic languages.  This is much of the reason upb is focused on making the runtime dynamic and configurable (ie. no code generation), so that .proto types are easy to load at runtime and flexible in the ways you can process them.
+
+Another important feature is developing memory-management interfaces that can integrate with the memory managers of dynamic languages.  This is no easy task, because each language runtime does memory management differently.  Some use reference counting, some use garbage collection, some use a combination, and the interfaces for interacting with the memory managers are different for every runtime.  A key goal of upb was to design a memory management scheme that could gracefully integrate with all of these.
+
+h3. Design
+
+designed to be a toolbox of paradigms for manipulating protocol buffer data.  upb is built in layers, and any of the layers are available for clients to use as they see fit.  For example, the lowest layer (event parsing) can be built and used completely independently of any of the layers that sit on top of it.
 
 <p align="center"><img src="http://www.reverberate.org/images/layers.png"></p>
 
@@ -52,13 +64,3 @@ Each of these layers is documented in its own wiki page.  These wiki pages are t
 * [[MemoryManagedMessage]]
 * [[LanguageBindings]]
 * [[MessageDefinitionContext]]
-
-upb may also provide code generation sometime in the future.
-
-h3. Support for Dynamic Languages
-
-Protocol Buffers has an enormous potential to be useful to users of dynamic languages.  It provides a format that languages can use to exchange data in a very efficient way.  It provides the efficiency benefits of using built-in serialization formats like Python's "Pickle", Perl's "Storable," and Ruby's "Marshal", or JavaScript's "JSON", but with a more explicit schema and greater interoperability across languages.
-
-Despite this promise, Protocol Buffers haven't seen much adoption in dynamic languages because the existing implementations aren't very efficient.  upb was designed from the outset to be an ideal implementation for supporting very fast Protocol Buffers implementations for dynamic languages.  This is much of the reason upb is focused on making the runtime dynamic and configurable (ie. no code generation), so that .proto types are easy to load at runtime and flexible in the ways you can process them.
-
-Another important feature is developing memory-management interfaces that can integrate with the memory managers of dynamic languages.  This is no easy task, because each language runtime does memory management differently.  Some use reference counting, some use garbage collection, some use a combination, and the interfaces for interacting with the memory managers are different for every runtime.  A key goal of upb was to design a memory management scheme that could gracefully integrate with all of these.
