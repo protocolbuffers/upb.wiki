@@ -7,6 +7,26 @@
 
 upb is written in 2300 sloc of C, and compiles to just under 30kb of object code on x86.
 
+h2. Why Protocol Buffers?
+
+Protocol Buffers provide language-independent data structures with built in reflection and an efficient serialization format.
+
+Using Protocol Buffers, you can define your schema using a simple syntax:
+<pre><code>message Person {
+  required uint32 age = 1;
+  required uint32 birthday = 2;
+  enum Gender {
+    MALE = 0,
+    FEMALE = 1
+  }
+  optional Gender gender = 3;
+}</code></pre>
+
+You can then create structures of this type in any language that has protocol buffer support.  These structures can be very efficiently serialized and deserialized into either binary or text formats.
+
+* **vs JSON**: the protocol buffer schema is explicit, as opposed to JSON where messages can have arbitrary keys that map to any kind of value.  Protocol Buffers (properly implemented) are more efficient in-memory, since they are stored as offset-based structures instead of hash tables.  The Protocol Buffers text format is roughly comparable to JSON.  The Protocol Buffers binary serialization format is significantly smaller than JSON, but is not human readable.  
+* **vs XML**: Protocol Buffers have a data model that more cleanly maps to programming languages (no special "DOM" API is required).  Protocol Buffers are significantly more efficient both on the wire and in memory.  Protocol Buffers integrate data types and a schema at the lowest level, instead of layering it on top of XML using technologies like XML Schema.
+
 h2. Why another Protocol Buffers implementation?
 
 The Google implementation of Protocol Buffers is open source, released under a liberal license (BSD).  Other people have written implementations also, such as <a href="http://code.google.com/p/protobuf-c/">protobuf-c</a>.  Why did I write a completely new implementation from scratch?  Why should anybody use my implementation?
