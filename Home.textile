@@ -1,7 +1,6 @@
 <style type="text/css">h1 { visibility: hidden; }</style>
 <p align="center"><img src="http://www.reverberate.org/images/upb.png"></p>
 
-<p align="center"><em>Perfection is achieved, not when there is nothing more to add, but when there is nothing left to take away.<br>--Antoine de Saint-Exupery</em></p>
 <br>
 
 μpb (or more commonly, "upb") is an implementation of the <a href="http://code.google.com/apis/protocolbuffers/">Protocol Buffers</a> serialization format released by Google in mid-2008.  The Greek letter mu (μ) is the SI prefix for "micro", which reflects the goal of keeping upb as small as possible while providing a great deal of flexibility and functionality.
