@@ -26,6 +26,15 @@ upb is designed to be a toolbox of paradigms for manipulating protocol buffer da
 
 <p align="center"><img src="http://www.reverberate.org/images/layers.png"></p>
 
+Each of these layers is documented in its own wiki page.  These wiki pages are the best way to understand the design of upb.
+
+* [[LowLevelEncodingDecoding]]
+* [[StreamParserSerializer]]
+* [[ReadOnlyMessage]]
+* [[MemoryManagedMessage]]
+* [[LanguageBindings]]
+* [[MessageDefinitionContext]]
+
 In addition, there are (or will be) several different code generation strategies, for compiled languages that wish to use generated code.
 
 h3. Support for Dynamic Languages
