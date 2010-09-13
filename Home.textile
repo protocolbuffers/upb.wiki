@@ -1,3 +1,4 @@
+<style type="text/css">h1 { visibility: hidden; }</style>
 <p align="center"><img src="http://www.reverberate.org/images/upb.png"></p>
 
 <p align="center"><em>Perfection is achieved, not when there is nothing more to add, but when there is nothing left to take away.<br>--Antoine de Saint-Exupery</em></p>
