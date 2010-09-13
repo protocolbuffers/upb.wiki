@@ -8,6 +8,37 @@
 
 upb is written in 2300 sloc of C, and compiles to just under 30kb of object code on x86.
 
+h2. Why use Protocol Buffers?
+
+<i>Did you know that "The Letter" by The Box Tops was a minute and 58 seconds long? Means nothing. Nil. But it takes them less than two minutes to accomplish what Jethro Tull takes hours to <strong>not</strong> accomplish!  <br>&nbsp;&nbsp;-- Lester Bangs's character in , "Almost Famous"</i>
+
+Protocol Buffers are everything XML has spent the last 10 years trying to be.
+
+XML 1.0 was released in 1998 as a 35 page specification.  At its essence, XML alone lets you define trees of elements, attributes, and strings.  It was designed to be a simple subset of SGML.
+
+Soon people realized that strings were not enough -- for a data language you want data types.  Also they wanted something more expressive than DTDs.  So in 2001 came XML Schema part 1, structures (104 pages) and part 2, datatypes (111 pages).
+
+XML Schema theoretically could give you your document in data form (ie. with real data types) using something called the "Post-Schema-Validation Infoset," but this did not achieve widespread support.  Everybody was using DOM, because it was supported in the browsers, so they standardized on that.  Hundreds more pages of specifications, but unlike XML Schema there were still no datatypes -- everything is a string.
+
+Meanwhile a perennial complaint of XML is that the documents are too big and too expensive to parse.  So there are "Binary XML" proposals that fly around from time to time, none of which really gain traction.
+
+Tangentially, other formats start to pop up like YAML and JSON, which are attractive to developers because of their simplicity 
+
+<strong>Protocol Buffers supports natively all of the important functionality that it takes a whole stack of XML technologies to achieve.</strong>  Out of the box Protocol Buffers give you:
+* a binary format, a text format, and an in-memory format that are much more efficient in space and CPU time than XML.
+* a schema language (.proto files) that supports real data types.
+* convenient APIs for major languages.
+
+Using protocol buffers, you can define a data structure in a .proto file, and instantly have efficient, convenient, programmatic access to your data from any popular language.  And when I say "convenient", I mean:
+
+<pre><code>print person.age</code></pre>
+
+not:
+
+<pre><code>person.getElementsByTagName("name")->item(0)->innerText()</code></pre>
+
+And you can implement Protocol Buffers in a fraction of the code that it takes to implement XML.
+
 h2. Why another Protocol Buffers implementation?
 
 The Google implementation of Protocol Buffers is open source, released under a liberal license (BSD).  Other people have written implementations also, such as <a href="http://code.google.com/p/protobuf-c/">protobuf-c</a>.  Why did I write a completely new implementation from scratch?  Why should anybody use my implementation?
