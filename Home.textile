@@ -22,7 +22,7 @@ Using Protocol Buffers, you can define your schema using a simple syntax:
   optional Gender gender = 3;
 }</code></pre>
 
-You can then create structures of this type in any language that has protocol buffer support.  These structures can be very efficiently serialized and deserialized into either binary or text formats.
+You can then create structures of this type in any language that has protocol buffer support.  These structures can be very efficiently serialized and deserialized into either binary or text formats.  They can also be passed from one language to another in the same process *without* a serialization/deserialization step.  In this way, protocol buffers can be used to pass potentially large amounts of data between languages in the same process efficiently.
 
 * **vs JSON**: the protocol buffer schema is explicit, as opposed to JSON where messages can have arbitrary keys that map to any kind of value.  Protocol Buffers (properly implemented) are more efficient in-memory, since they are stored as offset-based structures instead of hash tables.  The Protocol Buffers text format is roughly comparable to JSON.  The Protocol Buffers binary serialization format is significantly smaller than JSON, but is not human readable.  
 * **vs XML**: Protocol Buffers have a data model that more cleanly maps to programming languages (no special "DOM" API is required).  Protocol Buffers are significantly more efficient both on the wire and in memory.  Protocol Buffers integrate data types and a schema at the lowest level, instead of layering it on top of XML using technologies like XML Schema.
