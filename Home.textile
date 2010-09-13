@@ -2,8 +2,11 @@
 <p align="center"><img src="http://www.reverberate.org/images/upb.png"></p>
 
 <p align="center"><em>Perfection is achieved, not when there is nothing more to add, but when there is nothing left to take away.<br>--Antoine de Saint-Exupery</em></p>
+<br>
 
 μpb (or more commonly, "upb") is an implementation of the <a href="http://code.google.com/apis/protocolbuffers/">Protocol Buffers</a> serialization format released by Google in mid-2008.  The Greek letter mu (μ) is the SI prefix for "micro", which reflects the goal of keeping upb as small as possible while providing a great deal of flexibility and functionality.
+
+upb is written in 2300 sloc of C, and compiles to just under 30kb of object code on x86.
 
 h2. Why another Protocol Buffers implementation?
 
@@ -24,3 +27,13 @@ upb is designed to be a toolbox of paradigms for manipulating protocol buffer da
 <p align="center"><img src="http://www.reverberate.org/images/layers.png"></p>
 
 In addition, there are (or will be) several different code generation strategies, for compiled languages that wish to use generated code.
+
+h3. Support for Dynamic Languages
+
+Protocol Buffers has an enormous potential to be useful to users of dynamic languages.  It provides a format that languages can use to exchange data in a very efficient way.  It provides the efficiency benefits of using built-in serialization formats like Python's "Pickle", Perl's "Storable," and Ruby's "Marshal", or JavaScript's "JSON", but with a more explicit schema and greater interoperability across languages.
+
+Despite this promise, Protocol Buffers haven't seen much adoption in dynamic languages because the existing implementations aren't very efficient.  upb was designed from the outset to be an ideal implementation for supporting very fast Protocol Buffers implementations for dynamic languages.
+
+One key part of this strategy was designing the table-driven parsing code-path -- the method of operation that doesn't require you to generate and compile C or C++ for each message -- as fast as possible.  It is inconvenient for users of dynamic languages to have a compile step in their development cycle.
+
+Another important feature is developing memory-management interfaces that can integrate with the memory managers of dynamic languages.  This is no easy task, because each language runtime does memory management differently.  Some use reference counting, some use garbage collection, some use a combination, and the interfaces for interacting with the memory managers are different for every runtime.  A key goal of upb was to design a memory management scheme that could gracefully integrate with all of these.
