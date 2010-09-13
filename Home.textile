@@ -12,15 +12,33 @@ h2. Why another Protocol Buffers implementation?
 
 The Google implementation of Protocol Buffers is open source, released under a liberal license (BSD).  Other people have written implementations also, such as <a href="http://code.google.com/p/protobuf-c/">protobuf-c</a>.  Why did I write a completely new implementation from scratch?  Why should anybody use my implementation?
 
-I will give two main reasons, besides the goal of minimalism (which has either already won you over or failed to pique your interest):
+h3. High performance without code generation
 
-h3. Flexibility and Adaptability
+Most protobuf implementations focus on code generation as their primary means of achieving speed.  "Code generation" in this context means using a compiler to translate a @.proto@ file to C or C++ code that is specific to those .proto types.  A C or C++ compiler is then used to output machine code that can parse, serialize, or manipulate those types.
 
-upb is designed for maximum flexibility.  What this means is that it gives you as a programmer more choices about how you want to store and process your data.  Specifically:
+Code generation can achieve high speeds, but also has a high cost:
 
-<dl><dt>upb is fully streaming-capable.<dd>This means that your serialized data doesn't have to be in one big contiguous buffer to start parsing it.  If your buffer is scattered across chunks of memory or if you are streaming data off of a disk or network, upb lets you parse as much data as you currently have in your buffer.  When you have more data, you can resume parsing.
-<dt>upb's lowest-level parser is event-driven, like SAX.<dd>SAX-based parsers are a great fit for some applications.  You might want to parse the Protocol Buffer data into your own custom data structure instead of the stock message classes.  Or your application might be capable of processing the data in a streaming fashion, in which case you can avoid the malloc/free/memcpy overhead of saving the data into a tree structure.
-<dt>upb's memory management policies are adaptable<dd>Memory management can make or break performance.  @malloc()@, @free()@, and @memcpy()@ are expensive when overused, especially taking into account the cache effects.  Deep in upb's design is a recognition of this fact, and interfaces that let you optimize for intelligent memory management.  For example, upb is capable of making strings reference the original protobuf data (rather than copying), and upb's memory management interface lets you reuse submessages instead of destroying and reallocating them.</dl>
+<dl><dt>The generated code can be large</dt>
+<dd>@descriptor.proto@, which can be represented as a 3.5kb protobuf, compiles to >150kb of machine code on x86.  If you have a binary that processes lots of message types, this code can really add up.</dd>
+<dt>You have to link in any message types you want to parse</dt>
+<dd>This means you have to decide ahead of time what messages you might possibly want to process, and you pay the size and compile time hit for all of them.  Whenever they change, you have to recompile.</dd>
+<dt>There is an extra step in your edit/compile/run cycle</dt>
+<dd>Or worse, if you didn't have an edit/compile/run cycle before (like with interpreted languages), you do now.</dd>
+<dt>The generated code is inflexible</dt>
+<dd>Generated code achieves it speed by compiling for one very specific configuration.  In other words, it takes all your decisions about how you want to parse and fixes them at compile time.  This means that the generated code is only good for one very specific purpose.  Want to change the set of fields you care about?  Recompile.  Want to reference the input strings instead of copying them?  Recompile.  Want to do callback-based parsing instead of parsing into the stock data structures?  Recompile.</dd></dl>
+
+upb was designed with the belief that protobuf parsing <strong>without code generation</strong> could achieve speeds comparable to code generation.  If this can be achieved, we can avoid the drawbacks of code generation.  Current benchmarks indicate that upb is 70-100% as fast as the official release of protobufs, with protobufs doing code generation and upb dynamically loading .proto types, depending on the test, and there is still more opportunity to optimize upb.
+
+Even if upb can't achieve 100% the speed of code generation in an apples-to-apples comparison, upb can come out ahead by offering the flexibility to perform optimizations that are not easy or practical with current code generation approaches.  The biggest examples are:
+
+<dl><dt>Skipping fields/submesages you don't need.</dt>
+<dd>The protobuf format makes it possible to skip submessages very efficiently.  If you are only reading a small portion of a large, nested protobuf, you can get the fields you need in orders of magnitude less time than it would take to parse the whole thing.  But in the case of a language interpreter, you might not know ahead of time what subset of the fields you want.  upb makes it possible to decide this at runtime.</dd>
+<dt>Lazy parsing of submessages (not implemented yet).</dt>
+<dd>A slightly different take on the previous point, it is possible to parse submessages only if/when they are accessed.  This can achieve the same speeds as the previous without requiring you to statically analyze the set of fields you need.  The downside is that parse errors surface later and unsynchronized reads are no longer thread-safe.</dd>
+<dt>Referencing input string data instead of copying.</dt>
+<dd>If the input contains strings, it is possible to reference them from the input string instead of paying for @malloc()@ and @memcpy()@.  This might be desirable in some cases but not others -- a non-code-generation approach lets you decide at runtime.</dd>
+<dt>Callback/Event-based parsing</dt>
+<dd>Event-based parsing (like SAX in XML) can be much more efficient than parsing into a data structure.</dd></dl>
 
 upb is designed to be a toolbox of paradigms for manipulating protocol buffer data.  upb is built in layers, and any of the layers are available for clients to use as they see fit.
 
@@ -35,14 +53,12 @@ Each of these layers is documented in its own wiki page.  These wiki pages are t
 * [[LanguageBindings]]
 * [[MessageDefinitionContext]]
 
-In addition, there are (or will be) several different code generation strategies, for compiled languages that wish to use generated code.
+upb may also provide code generation sometime in the future.
 
 h3. Support for Dynamic Languages
 
 Protocol Buffers has an enormous potential to be useful to users of dynamic languages.  It provides a format that languages can use to exchange data in a very efficient way.  It provides the efficiency benefits of using built-in serialization formats like Python's "Pickle", Perl's "Storable," and Ruby's "Marshal", or JavaScript's "JSON", but with a more explicit schema and greater interoperability across languages.
 
-Despite this promise, Protocol Buffers haven't seen much adoption in dynamic languages because the existing implementations aren't very efficient.  upb was designed from the outset to be an ideal implementation for supporting very fast Protocol Buffers implementations for dynamic languages.
-
-One key part of this strategy was designing the table-driven parsing code-path -- the method of operation that doesn't require you to generate and compile C or C++ for each message -- as fast as possible.  It is inconvenient for users of dynamic languages to have a compile step in their development cycle.
+Despite this promise, Protocol Buffers haven't seen much adoption in dynamic languages because the existing implementations aren't very efficient.  upb was designed from the outset to be an ideal implementation for supporting very fast Protocol Buffers implementations for dynamic languages.  This is much of the reason upb is focused on making the runtime dynamic and configurable (ie. no code generation), so that .proto types are easy to load at runtime and flexible in the ways you can process them.
 
 Another important feature is developing memory-management interfaces that can integrate with the memory managers of dynamic languages.  This is no easy task, because each language runtime does memory management differently.  Some use reference counting, some use garbage collection, some use a combination, and the interfaces for interacting with the memory managers are different for every runtime.  A key goal of upb was to design a memory management scheme that could gracefully integrate with all of these.
