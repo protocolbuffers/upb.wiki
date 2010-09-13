@@ -1,0 +1,77 @@
+Protocol Buffers are a brilliant technology, but they aren't perfect.  This page documents things about Protocol Buffers that could be improved (in my opinion), and ideas for a v2 (if such a thing were ever to happen).
+
+h2. More time-efficient VarInt encoding
+
+Protocol Buffers encode variable-length integers using continuation bits.  Each byte sets the high bit (@0x80@) if there are more bytes to come, or clears it if not.  Bit-level examples:
+
+<pre>  0aaa aaaa -> aaa aaaa
+  1aaa aaaa 0bbb bbbb -> aa aaaa abbb bbbb
+  1aaa aaaa 1bbb bbbb 1ccc cccc 0ddd dddd -> aaaa aaab bbbb bbcc cccc cddd dddd</pre>
+
+This coding is good in terms of bit density (it takes @b / 7 + 1@ bytes to encode <code>b</code> bits), but is not the most efficient in terms of CPU time to encode or decode.  There are two main problems:
+
+# When decoding, you don't get the information up-front about how many bytes there will be.  You have to branch on every input byte.  (This isn't strictly true, but the workarounds hurt the common case).
+# When encoding or decoding, you have to perform a nontrivial transformation to either insert or remove the continuation bits.
+
+A coding that is more efficient to encode/decode would be a delimited encoding, which first specifies the total number of bytes, then contains the bytes of the integer verbatim.
+
+<pre>  0000 0001 aaaa aaaa -> aaaa aaaa
+  0000 0010 aaaa aaaa bbbb bbbb -> aaaa aaaa bbbb bbbb</pre>
+
+This encoding addresses both of the above problems.  Unfortunately, this encoding is quite wasteful because 5 of the first 8 bits will never be set (the varint will be at most 8 bytes, and "8" takes 3 bits to encode).  Also, this encoding is a bit front-loaded, because we pay up-front for all of the length bits, instead of paying as we go.  This means that small numbers have worse bit density with this format.  The overall bit density of this encoding is @(b + 7) / 8 + 1@.  This is equal or worse than the existing scheme in all but one case: a 64-bit integer takes only 9 bytes with delimited encoding, but 10 bytes with the existing encoding.
+
+Comparing the space efficiency of the existing encoding with delimited encoding, you can see the trade-offs in bit density.  The blue series is the existing encoding, green is a naive delimited encoding.
+
+!http://www.reverberate.org/images/BytesToEncode.png!
+
+We can improve the bit density of delimited encoding by using those unused bits in the first byte above.  There are several ways to do this; choosing one of them would improve the encoding/decoding efficiency of Protocol Buffers while maintaining the bit density.
+
+h2. Eliminate variations in types (eg. int32 vs. sint32 vs. sfixed32)
+
+Authors of .proto files are forced to choose between several different types that all represent the same range of values.  For example, an @int32@ value can be represented by @int32@, @sint32@, and @sfixed32@.  They all work the same from the user's perspective, but they have very different bit density.  In this case:
+
+* @int32@ is best if the value will rarely be <0.
+* @sint32@ is best if the value will often be <0.
+* @sfixed32@ is best if the value will often be >2^28 or <-2^28 (or something like that)
+
+In other words, developers have to ask them each time they add a field what its expected data distribution will be.  This is a burden on developer productivity.  If the developer picks wrong, or isn't aware of what the optimal choices are, or the data distribution changes later, the encoded data will have poor bit density.  It is not possible to change between them later, without making a backward-incompatible change.  It also means that .proto files are littered with these implementation details about the encoding:
+
+<pre><code>message Foo {
+  optional sint32 bar;
+  optional fixed64 baz;
+  optional int64 quux;
+}</code></pre>
+
+...instead of just letting developers say what they mean:
+
+<pre><code>message Foo {
+  optional int32 bar;
+  optional uint64 baz;
+  optional int64 quux;
+}</code></pre>
+
+If .proto files only contained the latter, the encoder could optimize at encode time and pick the most efficient encoding.  The encoding would be present in the byte stream, and decoders would decode based on the specified encoding.
+
+Unfortunately this is not possible with the current byte format, because the wire format does not completely specify the integer encoding.  Specifically, the wire format does not specify whether a given integer is zig-zag encoded.  As a result, implementing this feature would require a backward-incompatible change.
+
+There is a run-time cost inherent in this idea, since decoders would have to branch based on the observed wire type.  Right now decoders expect a specific wire type given a .proto type, so the only question is "is this wire type the right one?" (which it nearly always is).  In the world I describe, this would be a branch that would possibly be difficult to predict.  The cost would have to be measured.
+
+h2. Eliminate requirement to specify "optional" for non-required fields
+
+I often forget (despite having a fair amount of experience with protobufs) that you have to specify "optional" before every non-required field.  This is annoying and verbose.  It doesn't add any useful information.  And worse, the fields might not truly be optional; if your application has any validation rules that are any more complex than "this field must be present," then they cannot fully be expressed in .proto syntax.  It might be the case that removing a field could make an valid message invalid (according to the application), despite it being labeled "optional."  Examples:
+
+* this repeated field must have >2 elements.
+* exactly one of this set of fields must be set (ie. union/polymorphic types)
+* if version == 1 then foo must be set, elseif version == 2 then bar must be set (think backward compatible message revisions).
+
+It should be allowed to omit "optional" from fields.
+
+h2. Unify Submessages and Groups
+
+Submessages and Groups are the same thing from a logical perspective (they are both nested messages), but they have different syntax in .proto files and a different on-the-wire encoding.  In proto2 groups are considered deprecated.  But groups have the nice property that they can be serialized without knowing up-front the size of the entire group.  This means that unlike submessages, groups can be encoded in a streaming way; the cost is that it's not as easy to skip them when deserializing.  For example, if you are streaming protocol buffer data through a filter that mutates part of the protobuf, groups stream nicely whereas submessages require the filter to buffer the whole submessage before emitting the first byte.
+
+If groups and submessages were treated the same (ie. you could choose at encode time which encoding to use), then developers who are serializing protobufs would have an extra trade-off available to them.  Groups could be more appropriate if resources in the encoding process are very scarce.  This would require decoders to be capable of decoding both.
+
+h2. Give messages a distinct wire type
+
+Currently strings and submessages are encoded with the same wire type.  This means that if you encounter a delimited field with an unknown tag, you cannot know if it represents a submessage or a string.  There are some useful algorithms that can only run on arbitrary data if they can distinguish between the two; for example, a canonicalizer that takes a serialized protobuf and transforms it into a canonical serialization.
