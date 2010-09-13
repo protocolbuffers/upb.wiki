@@ -56,6 +56,10 @@ Unfortunately this is not possible with the current byte format, because the wir
 
 There is a run-time cost inherent in this idea, since decoders would have to branch based on the observed wire type.  Right now decoders expect a specific wire type given a .proto type, so the only question is "is this wire type the right one?" (which it nearly always is).  In the world I describe, this would be a branch that would possibly be difficult to predict.  The cost would have to be measured.
 
+h2. Support small (8 and 16-bit) types
+
+Application developers could save memory if small types (@uint8@, @int8@, @uint16@, @int16@) were supported.
+
 h2. Eliminate requirement to specify "optional" for non-required fields
 
 I often forget (despite having a fair amount of experience with protobufs) that you have to specify "optional" before every non-required field.  This is annoying and verbose.  It doesn't add any useful information.  And worse, the fields might not truly be optional; if your application has any validation rules that are any more complex than "this field must be present," then they cannot fully be expressed in .proto syntax.  It might be the case that removing a field could make an valid message invalid (according to the application), despite it being labeled "optional."  Examples:
@@ -75,3 +79,11 @@ If groups and submessages were treated the same (ie. you could choose at encode 
 h2. Give messages a distinct wire type
 
 Currently strings and submessages are encoded with the same wire type.  This means that if you encounter a delimited field with an unknown tag, you cannot know if it represents a submessage or a string.  There are some useful algorithms that can only run on arbitrary data if they can distinguish between the two; for example, a canonicalizer that takes a serialized protobuf and transforms it into a canonical serialization.
+
+h2. Make "true" and "false" distinct wire types
+
+If "true" and "false" were their own wire types, booleans could be encoded with only one byte, which would be a 50% savings.  On the other hand this would use two extra wire types, and there are currently only two wire types to spare.  So you couldn't do this and also give submessages their own wire type.
+
+h2. Unions
+
+Right now unions can be emulated by specifying several optional fields of distinct types and documenting that only one of them should be set at a time.  If protocol buffers had real unions, implementations could save space in-memory, and also provide an easy way to ask "what union member is currently set?"
