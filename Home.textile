@@ -27,9 +27,11 @@ Code generation can achieve high speeds, but also has a high cost:
 <dt>The generated code is inflexible</dt>
 <dd>Generated code achieves it speed by compiling for one very specific configuration.  In other words, it takes all your decisions about how you want to parse and fixes them at compile time.  This means that the generated code is only good for one very specific purpose.  Want to change the set of fields you care about?  Recompile.  Want to reference the input strings instead of copying them?  Recompile.  Want to do callback-based parsing instead of parsing into the stock data structures?  Recompile.</dd></dl>
 
-upb was designed with the belief that protobuf parsing <strong>without code generation</strong> could achieve speeds comparable to code generation.  If this can be achieved, we can avoid the drawbacks of code generation.  Current benchmarks indicate that upb is at least 70% as fast as the official release of protobufs (with protobufs doing code generation and upb dynamically loading .proto types).  In some tests, the speed difference is even less.
+upb was designed with the belief that protobuf parsing <strong>without code generation</strong> could achieve speeds comparable to code generation.  If this can be achieved, we can avoid the drawbacks of code generation.  Programs need only compile the upb core (<50k object code), and all .proto files can be loaded at runtime as they are needed.
 
-Even if upb can't achieve 100% the speed of code generation in an apples-to-apples comparison, upb can come out ahead by offering the flexibility to perform optimizations that are not easy or practical with current code generation approaches.  The biggest examples are:
+Current benchmarks indicate that upb is never slower than 70% the speed of the official release of protobufs (with the official release doing code generation and upb dynamically loading .proto types).  In some tests, the speed difference is even less.
+
+Even if upb can't achieve 100% the speed of code generation in an apples-to-apples comparison, upb can come out ahead by offering the flexibility to perform optimizations that are not easy or practical with current code generation approaches.  The most significant examples are:
 
 <dl><dt>Skipping fields/submesages you don't need.</dt>
 <dd>The protobuf format makes it possible to skip submessages very efficiently.  If you are only reading a small portion of a large, nested protobuf, you can get the fields you need in orders of magnitude less time than it would take to parse the whole thing.</dd>
@@ -52,7 +54,7 @@ Another important feature is developing memory-management interfaces that can in
 
 h3. Design
 
-designed to be a toolbox of paradigms for manipulating protocol buffer data.  upb is built in layers, and any of the layers are available for clients to use as they see fit.  For example, the lowest layer (event parsing) can be built and used completely independently of any of the layers that sit on top of it.
+upb is designed to be a toolbox of paradigms for manipulating protocol buffer data.  upb is built in layers, and any of the layers are available for clients to use as they see fit.  For example, the lowest layer (event parsing) can be built and used completely independently of any of the layers that sit on top of it.
 
 <p align="center"><img src="http://www.reverberate.org/images/layers.png"></p>
 
