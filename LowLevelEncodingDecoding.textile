@@ -1,0 +1,29 @@
+<p align="center"><img src="http://www.reverberate.org/images/lowlevel.png"></p>
+
+At the lowest layer of the upb stack are the raw encoding and decoding routines.  The vast majority of applications will not want to use these directly, but they could be useful if you are storing data in a completely different format (for example, if you were storing a database of protobufs using a scheme where each field was in its own file).
+
+This layer in itself has two sub-layers: wire value decoding and .proto value decoding:
+
+<p align="center"><img src="http://www.reverberate.org/images/lowlevellayers.png"></p>
+
+The functions for wire type encoding/decoding convert a byte array into a protocol buffer wire type and vice-versa.  Those functions look something like:
+
+<pre><code>/* Converts a varint (v) from buf (but not exceeding end), writing the result
+ * into *val.  *outbuf is advanced past the decoded data. */
+upb_status_t upb_get_v_uint64_t(uint8_t *buf, uint8_t *end, uint64_t *val,
+                                uint8_t **outbuf);
+
+/* Converts a varint (v) from val, writing the result as bytes into buf.
+ * *outbuf is advanced past the encoded data. */
+upb_status_t upb_put_v_uint64_t(uint8_t *buf, uint8_t *end, uint64_t val,
+                                uint8_t **outbuf);</code></pre>
+
+The values returned by this function are wire types, not .proto types.  To get the .proto types requires one more layer of translation that performs steps such as zig-zag encoding/decoding.  These functions are of the form:
+
+<pre><code>/* Reads and converts a .proto value from buf, placing it in d. */
+upb_status_t upb_get_INT32(uint8_t *buf, uint8_t *end, int32_t *d, 
+                           uint8_t **outbuf);</code></pre>
+
+There is one such function for each .proto type, and the type names ("INT32" above) come from the enumeration defined in <a href="http://github.com/haberman/upb/blob/master/descriptor/descriptor.proto">descriptor.proto</a>.These functions call the wire format decoding functions.
+
+The functions described here live in @src/upb_parse.h@ and @src/upb_serialize.h@.
