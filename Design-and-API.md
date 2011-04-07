@@ -108,4 +108,4 @@ Protobuf descriptors are themselves protobufs, so the regular protobuf decoder i
 
 ## JITing for speed
 
-While a table-based decoder can parse at 300MB/s or more, we can do better by generating code for a specific message type.  The message-specific code takes advantage of the fact that protobufs are usually encoded in field number order.  This yields more predictable branches than a table-based approach, which on modern superscalar CPUs performs much better.  We can also bind the callback and fval tightly into the code as immediate arguments.  Using this optimizations we can parse protobufs at >1GB/s.
+While the upb table-based decoder can parse at 300MB/s or more, we can do better by generating code for a specific message type.  The message-specific code takes advantage of the fact that protobufs are usually encoded in field number order.  This yields more predictable branches than a table-based approach, which on modern superscalar CPUs performs much better.  We can also bind the callback and fval tightly into the code as immediate arguments.  Using this optimizations we can parse protobufs at >1GB/s.
