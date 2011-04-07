@@ -7,9 +7,9 @@ upb is a standalone implementation of protocol buffers written in C.  The primar
 
 The core library is ANSI C and implements a table-based decoder.  However, there is an x86-64 specific JIT that can be used to deliver a significant (~3x) speedup over the table-based decoder.  The client code does not need to change to use the JIT.
 
-## Stream-Based Decoding
+## Event-Based Decoding
 
-upb's lowest layer is a stream-based decoder.  This means that your register callbacks with the decoder and these callbacks are called when a value is parsed, much like SAX for XML.  This is in contrast to Google's protobuf release, which takes a more DOM-like approach.
+upb's lowest layer is an event-based (or "stream-based") decoder.  This means that your register callbacks with the decoder and these callbacks are called when a value is parsed, much like SAX for XML.  This is in contrast to Google's protobuf release, which takes a more DOM-like approach where the data is unpacked into a data structures with getters and setters.
 
 ```cpp
 
@@ -17,6 +17,7 @@ upb's lowest layer is a stream-based decoder.  This means that your register cal
   // string into the message.
   MyMessageType msg;
   msg.ParseFromString(str);
+  cout << msg.my_field();
 
   // upb approach: I register callbacks that will be called
   // when specific values are parsed.
@@ -43,7 +44,9 @@ upb::Flow MyCallback(void *closure, upb::Value fval, upb::Value val) {
 
 The streaming decoder takes more code to use and is therefore somewhat less convenient.  However it is significantly more efficient, and for applications that need to be maximally efficient, the extra work is worth it.
 
-Also, you can efficiently layer a DOM-like model on top of a SAX-like model.  In other words, you could efficiently make upb's parser populate Google protobuf structs, and the result would be as efficient as what Google protobuf does already.  The reverse is not true -- implementing a SAX parser on top of a DOM-based parser is not efficient.
+Using a streaming decoder also lets you decode protobuf data into your own data structures.  For example, suppose you wanted to represent the data in memory as an STL `map` or `set` -- with an event-based decoder you can put the values into your custom data structure efficiently.  With Google's protobuf, you would waste a lot of work copying from one structure type to another.
+
+Also, you can efficiently layer a DOM-like model on top of a SAX-like model.  In other words, you could efficiently make Google protobuf structs use upb's parser, and the result would be as efficient as what Google protobuf does already.  The reverse is not true -- implementing a SAX parser on top of a DOM-based parser is not as efficient as using SAX alone.
 
 ## upb::Handlers: specifying callbacks for the streaming parse.
 
