@@ -47,7 +47,9 @@ Also, you can efficiently layer a DOM-like model on top of a SAX-like model.  In
 
 ## upb::Handlers: specifying callbacks for the streaming parse.
 
-The upb::Handlers object is logically a table mapping fields to action handlers.  For every scalar field type (numbers, enums, strings) there can be a corresponding value handlers that has an "fval" (field value) bound to it.  For submessages and groups, there can be a "startsubmsg" and "endsubmsg" handler attached.  And finally there can be overall "startmsg" and "endmsg" handlers that are called when parsing begins and ends, respectively.
+The upb::Handlers object is logically a table mapping fields to action handlers.  For every scalar field (numbers, enums, strings) there can be a corresponding value handler.  Note that each field can have its own callback (the handler for `my_field1` can be different from `my_field2`), so the callback can be highly specialized for the field.  You can also bind a value to the field's callback called the "fval" (field value), which is also specialized for one specific field.
+
+For submessages and groups, there can be a "startsubmsg" and "endsubmsg" handler attached, and like the value handlers each separate submessage field can have a separate set of startsubmsg/endsubmsg handlers.  And finally there can be overall "startmsg" and "endmsg" handlers that are called when parsing begins and ends, respectively.
 
 A user-provided `void *closure` is passed by the decoder to all of the callbacks, and can be used to store whatever data is required (for example, the message we are populating).  A field-specific `fval` can be bound to a specific callback to pass field-specific information to the callback.  And of course the value itself it passed to the decoder.
 
