@@ -93,7 +93,7 @@ Note that the `upb::Handlers` object is not coupled to the Decoder -- any class 
 
 ## upb::SymbolTable: Loading types dynamically at runtime.
 
-While it's possible to use a `upb::Handlers` object by specifying the field numbers and types yourself, it is more convenient to load protobuf descriptors at runtime.  Descriptors contain a .proto definition in binary form along with all the names and types of the messages.
+While it's possible to use a `upb::Handlers` object by specifying the field numbers and types yourself, it is more convenient to load protobuf descriptors at runtime.  Descriptors contain a .proto definition in binary form along with all the names and types of the messages.  With upb, these can be loaded and stored in a `upb::SymbolTable` class, which contains a namespace of messages that were parsed from one or more descriptors.
 
 ```cpp
   upb::SymbolTable *s = new upb::SymbolTable;
@@ -102,4 +102,8 @@ While it's possible to use a `upb::Handlers` object by specifying the field numb
   upb::FieldDef *f = m->GetFieldByName("my_field");
 ```
 
-Protobuf descriptors are themselves protobufs, so the regular protobuf decoder is used by `upb::ParseDescriptor`.  However, descriptors could be loaded from other formats (like protobuf text format) since the SymbolTable internally is just using a `upb::Handlers` object.
+Protobuf descriptors are themselves protobufs, so the regular protobuf decoder is used internally by `upb::ParseDescriptor`.  However, descriptors could be loaded from other formats (like protobuf text format) since the SymbolTable internally is just using a `upb::Handlers` object.
+
+## JITing for speed
+
+While a table-based decoder can parse at 300MB/s or more, we can do better by generating code for a specific message type.  The message-specific code takes advantage of the fact that protobufs are usually encoded in field number order.  This yields more predictable branches than a table-based approach, which on modern superscalar CPUs performs much better.  We can also bind the callback and fval tightly into the code as immediate arguments.  Using this optimizations we can parse protobufs at >1GB/s.
