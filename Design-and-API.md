@@ -3,8 +3,9 @@ upb is a standalone implementation of protocol buffers written in C.  The primar
 * performance, but without requiring compile-time per-message code generation.
 * portability (ANSI C with no dependencies).
 * small code size and memory footprint.
+* good dynamic language support (an API that is easily wrappable).
 
-The core library is ANSI C and implements a table-based decoder.  However, there is an x86-64 specific JIT that can be used to deliver a significant (~3x) speedup over the table-based decoder.
+The core library is ANSI C and implements a table-based decoder.  However, there is an x86-64 specific JIT that can be used to deliver a significant (~3x) speedup over the table-based decoder.  The client code does not need to change to use the JIT.
 
 # Design
 
@@ -43,3 +44,49 @@ upb::Flow MyCallback(void *closure, upb::Value fval, upb::Value val) {
 The streaming decoder takes more code to use and is therefore somewhat less convenient.  However it is significantly more efficient, and for applications that need to be maximally efficient, the extra work is worth it.
 
 Also, you can efficiently layer a DOM-like model on top of a SAX-like model.  In other words, you could efficiently make upb's parser populate Google protobuf structs, and the result would be as efficient as what Google protobuf does already.  The reverse is not true -- implementing a SAX parser on top of a DOM-based parser is not efficient.
+
+## upb::Handlers
+
+The upb::Handlers object is logically a table mapping fields to action handlers.  For every scalar field type (numbers, enums, strings) there can be a corresponding value handlers that has an "fval" (field value) bound to it.  For submessages and groups, there can be a "startsubmsg" and "endsubmsg" handler attached.  And finally there can be overall "startmsg" and "endmsg" handlers that are called when parsing begins and ends, respectively.
+
+A user-provided `void *closure` is passed by the decoder to all of the callbacks, and can be used to store whatever data is required (for example, the message we are populating).  A field-specific `fval` can be bound to a specific callback to pass field-specific information to the callback.  And of course the value itself it passed to the decoder.
+
+```cpp
+
+// Empty set of handlers
+upb::Flow startmsg(void *closure) {
+  // Called when the message begins.
+  return UPB_CONTINUE;
+}
+
+void endmsg(void *closure, upb::Status *status) {
+  // Called when processing ends, whether in success or failure.
+  // This callback is guaranteed to be called eventually, so it can be used
+  // to perform any cleanup that is required.
+  //
+  // "status" indicates the final status of processing, and can be modified
+  // to affect the final status.
+}
+
+upb::Flow value(void *closure, upb::Value fval, upb::Value val) {
+  // A single value was parsed.
+  return UPB_CONTINUE;
+}
+
+upb::Flow startsubmsg(void *closure, upb::Value fval) {
+  // A submsg is beginning.
+  return UPB_CONTINUE;
+}
+
+upb::Flow endsubmsg(void *closure, upb::Value fval) {
+  // A submessage has ended.
+  return UPB_CONTINUE;
+}
+
+upb::Flow unknownval(void *closure, upb::String *str) {
+  // An unknown value was encountered.
+  return UPB_CONTINUE;
+}
+```
+
+Note that the `upb::Handlers` object is not coupled to the Decoder -- any class can call the given handlers.  For example, the class to parse the protobuf text format can use the same handlers class, which means that the handlers themselves do not need to be aware what format the data is coming from.
