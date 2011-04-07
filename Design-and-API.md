@@ -7,7 +7,7 @@ upb is a standalone implementation of protocol buffers written in C.  The primar
 
 The core library is ANSI C and implements a table-based decoder.  However, there is an x86-64 specific JIT that can be used to deliver a significant (~3x) speedup over the table-based decoder.  The client code does not need to change to use the JIT.
 
-# Design
+# Stream-Based Decoding
 
 upb's lowest layer is a stream-based decoder.  This means that your register callbacks with the decoder and these callbacks are called when a value is parsed, much like SAX for XML.  This is in contrast to Google's protobuf release, which takes a more DOM-like approach.
 
@@ -45,7 +45,7 @@ The streaming decoder takes more code to use and is therefore somewhat less conv
 
 Also, you can efficiently layer a DOM-like model on top of a SAX-like model.  In other words, you could efficiently make upb's parser populate Google protobuf structs, and the result would be as efficient as what Google protobuf does already.  The reverse is not true -- implementing a SAX parser on top of a DOM-based parser is not efficient.
 
-## upb::Handlers
+# upb::Handlers: specifying callbacks for the streaming parse.
 
 The upb::Handlers object is logically a table mapping fields to action handlers.  For every scalar field type (numbers, enums, strings) there can be a corresponding value handlers that has an "fval" (field value) bound to it.  For submessages and groups, there can be a "startsubmsg" and "endsubmsg" handler attached.  And finally there can be overall "startmsg" and "endmsg" handlers that are called when parsing begins and ends, respectively.
 
@@ -90,3 +90,16 @@ upb::Flow unknownval(void *closure, upb::String *str) {
 ```
 
 Note that the `upb::Handlers` object is not coupled to the Decoder -- any class can call the given handlers.  For example, the class to parse the protobuf text format can use the same handlers class, which means that the handlers themselves do not need to be aware what format the data is coming from.
+
+# upb::SymbolTable: Loading types dynamically at runtime.
+
+While it's possible to use a `upb::Handlers` object by specifying the field numbers and types yourself, it is more convenient to load protobuf descriptors at runtime.  Descriptors contain a .proto definition in binary form along with all the names and types of the messages.
+
+```cpp
+  upb::SymbolTable *s = new upb::SymbolTable;
+  upb::ParseDescriptor(s, descriptor_str, &status);
+  upb::MessageDef *m = s->Lookup("MyMessageType");
+  upb::FieldDef *f = m->GetFieldByName("my_field");
+```
+
+Protobuf descriptors are themselves protobufs, so the regular protobuf decoder is used by `upb::ParseDescriptor`.  However, descriptors could be loaded from other formats (like protobuf text format) since the SymbolTable internally is just using a `upb::Handlers` object.
