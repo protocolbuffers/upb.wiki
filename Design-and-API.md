@@ -3,7 +3,7 @@ upb is a standalone implementation of protocol buffers written in C.  The primar
 * performance, but without requiring compile-time per-message code generation.
 * portability (ANSI C with no dependencies).
 * small code size and memory footprint.
-* good dynamic language support (an API that is easily wrappable).
+* good dynamic language support (an API that is easy to write efficient dynamic language extensions for).
 
 The core library is ANSI C and implements a table-based decoder.  However, there is an x86-64 specific JIT that can be used to deliver a significant (~3x) speedup over the table-based decoder.  The client code does not need to change to use the JIT.
 
