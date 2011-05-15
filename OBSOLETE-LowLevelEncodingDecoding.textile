@@ -1,3 +1,5 @@
+**This page is obsolete, and is kept around only for historical interest.**
+
 <p align="center"><img src="http://www.reverberate.org/images/lowlevel.png"></p>
 
 At the lowest layer of the upb stack are the raw encoding and decoding routines.  The vast majority of applications will not want to use these directly, but they could be useful if you are storing data in a completely different format (for example, if you were storing a database of protobufs using a scheme where each field was in its own file).
