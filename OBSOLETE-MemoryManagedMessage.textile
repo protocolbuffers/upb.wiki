@@ -1,3 +1,5 @@
+**This page is obsolete, and is kept around only for historical interest.**
+
 <p align="center"><img src="http://www.reverberate.org/images/mmmessage.png"></p>
 
 The memory-managed message layer uses the same in-memory format as the read-only message, but adds memory management semantics.  This makes it possible to mutate message fields that point to strings, arrays, and submessages, but still be guaranteed that the memory will be collected at the appropriate times.
