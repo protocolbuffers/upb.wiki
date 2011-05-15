@@ -1,3 +1,5 @@
+**This page is obsolete, and is kept around only for historical purposes.**
+
 <p align="center"><img src="http://www.reverberate.org/images/streamparser.png"></p>
 
 The stream parser allows you to parse a protocol buffer byte stream into events, very much like how SAX parsers work for XML.  One major improvement over SAX parsers is that you can very efficiently skip submessages because they are length delimited.  This is not possible in XML because it is a text-based format.
