@@ -1,3 +1,5 @@
+**This page is obsolete, and kept around only for historical interest.**
+
 <p align="center"><img src="http://www.reverberate.org/images/readonlymessage.png"></p>
 
 The read-only message layer defines an in-memory representation for protocol buffers.  This in-memory representation is very much like a C struct, in that all of its members live at a fixed offset from the beginning of the struct.  Messages can contain values, arrays, and references to other messages.
