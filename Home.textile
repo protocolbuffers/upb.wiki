@@ -49,12 +49,28 @@ upb was designed with the belief that protobuf parsing <strong>without code gene
 
 upb supports both interpreted, table-based parsing and a JIT compiler that generates machine code at runtime.  Benchmarks indicate that the table-based parser is roughly 70% the speed of proto2's generated code.  The JIT compiler is on the order of 3x the speed of proto2's generated code.  For more details, see: "upb status and preliminary performance numbers":http://blog.reverberate.org/2011/04/25/upb-status-and-preliminary-performance-numbers/
 
+.h3 Stream-based parsing (decoupling parsing from in-memory representations)
+
+upb's core parsing and serialization interfaces are streaming.  You register some callbacks with the parser and the parser calls those callbacks as individual values are parsed.  It's comparable to SAX in the XML world, whereas proto2 is comparable to DOM.
+
+This might not seem too important, since most applications aren't truly streaming.  The key point about stream parsing is that **it decouples parsers/serializers from in-memory representations**.  This makes upb far more flexible than a DOM-based parser, because you can use it with whatever in-memory representation is most convenient.  For dynamic language extensions, it might be much more convenient to put the data in a native object for that interpreter/VM and let the interpreter/VM handle synchronization and memory management.  This can yield a much more "native" feeling extension than one that just wraps generated C++ classes, and has to respect their memory management and threading scheme.
+
+Even C++ users might already have a class hierarchy that they want to serialize directly instead of having to copy it all into a protobuf first.  They might want to store a map as std::map instead of an array of key,value pairs.  Any of this is possible with streaming interfaces.
+
+.h3 Flexible, minimal design
+
+The upb design has been refined for over two years to maximize flexibility and performance while staying as small as possible.
+
+upb is designed to be easy to integrate with VMs and interpreters.  It is as hands-off as possible about memory management and threading.
+
+upb's design enables several optimizations:
+
 <dl><dt>Skipping fields/submesages you don't need.</dt>
 <dd>The protobuf format makes it possible to skip submessages very efficiently.  If you are only reading a small portion of a large, nested protobuf, you can get the fields you need in orders of magnitude less time than it would take to parse the whole thing.</dd>
-<dt>Lazy parsing of submessages (not implemented yet).</dt>
+<dt>Lazy parsing of submessages</dt>
 <dd>A slightly different take on the previous point, it is possible to parse submessages only if/when they are accessed.  This can achieve the same speeds as the previous without requiring you to statically analyze the set of fields you need.  The downside is that parse errors surface later and unsynchronized reads are no longer thread-safe.</dd>
 <dt>Referencing input string data instead of copying.</dt>
-<dd>If the input contains strings, it is possible to reference them from the input string instead of paying for @malloc()@ and @memcpy()@.  This might be desirable in some cases but not others -- a non-code-generation approach lets you decide at runtime.</dd>
+<dd>If the input contains strings, it is possible to reference them from the input string instead of paying for @malloc()@ and @memcpy()@.  This might be desirable in some cases but not others -- a non-code-generation approach lets you decide at runtime.  For high level languages, this means you can avoid creating the interpreter-level string object until it is needed.</dd>
 <dt>Callback/Event-based parsing</dt>
 <dd>Event-based parsing (like SAX in XML) can be much more efficient than parsing into a data structure.</dd></dl>
 
@@ -64,6 +80,6 @@ The dynamic nature of upb is especially useful in the context of dynamic or inte
 
 Protocol Buffers has an enormous potential to be useful to users of dynamic languages.  It provides a format that languages can use to exchange data in a very efficient way.  It provides the efficiency benefits of using built-in serialization formats like Python's "Pickle", Perl's "Storable," and Ruby's "Marshal", or JavaScript's "JSON", but with a more explicit schema and greater interoperability across languages.
 
-Despite this promise, Protocol Buffers haven't seen much adoption in dynamic languages because the existing implementations aren't very efficient.  upb was designed from the outset to be an ideal implementation for supporting very fast Protocol Buffers implementations for dynamic languages.  This is much of the reason upb is focused on making the runtime dynamic and configurable (ie. no code generation), so that .proto types are easy to load at runtime and flexible in the ways you can process them.
+Despite this promise, Protocol Buffers haven't seen much adoption in dynamic languages because the existing implementations are either inefficient (when implemented without a C extension) or experimental (ie PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=cpp).  upb was designed from the outset to be an ideal implementation for supporting very fast Protocol Buffers implementations for dynamic languages.  This is much of the reason upb is focused on making the runtime dynamic and configurable (ie. no code generation), so that .proto types are easy to load at runtime and flexible in the ways you can process them.
 
 Another important feature is developing memory-management interfaces that can integrate with the memory managers of dynamic languages.  This is no easy task, because each language runtime does memory management differently.  Some use reference counting, some use garbage collection, some use a combination, and the interfaces for interacting with the memory managers are different for every runtime.  A key goal of upb was to design a memory management scheme that could gracefully integrate with all of these.
