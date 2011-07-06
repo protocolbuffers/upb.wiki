@@ -30,7 +30,9 @@ h2. Why another Protocol Buffers implementation?
 
 The Google implementation of Protocol Buffers is open source, released under a liberal license (BSD).  Other people have written implementations also, such as <a href="http://code.google.com/p/protobuf-c/">protobuf-c</a>.  Why did I write a completely new implementation from scratch?  Why should anybody use my implementation?
 
-h3. High performance without code generation
+upb has a significantly different design than Google's protobuf release (known as "proto2").  upb has several design goals that are not present or not as fully emphasized in proto2.
+
+h2. High performance without code generation
 
 Most protobuf implementations focus on code generation as their primary means of achieving speed.  "Code generation" in this context means using a compiler to translate a @.proto@ file to C or C++ code that is specific to those .proto types.  A C or C++ compiler is then used to output machine code that can parse, serialize, or manipulate those types.
 
@@ -49,7 +51,7 @@ upb was designed with the belief that protobuf parsing <strong>without code gene
 
 upb supports both interpreted, table-based parsing and a JIT compiler that generates machine code at runtime.  Benchmarks indicate that the table-based parser is roughly 70% the speed of proto2's generated code.  The JIT compiler is on the order of 3x the speed of proto2's generated code.  For more details, see: "upb status and preliminary performance numbers":http://blog.reverberate.org/2011/04/25/upb-status-and-preliminary-performance-numbers/
 
-h3. Stream-based parsing (decoupling parsing from in-memory representations)
+h2. Stream-based parsing (decoupling parsing from in-memory representations)
 
 upb's core parsing and serialization interfaces are streaming.  You register some callbacks with the parser and the parser calls those callbacks as individual values are parsed.  It's comparable to SAX in the XML world, whereas proto2 is comparable to DOM.
 
@@ -59,7 +61,7 @@ Even C++ users might already have a class hierarchy that they want to serialize 
 
 For more information about upb's streaming interface, see https://github.com/haberman/upb/wiki/Design-and-API
 
-h3. Flexible, minimal design
+h2. Flexible, minimal design
 
 The upb design has been refined for over two years to maximize flexibility and performance while staying as small as possible.
 
@@ -76,7 +78,7 @@ upb's design enables several optimizations:
 <dt>Callback/Event-based parsing</dt>
 <dd>Event-based parsing (like SAX in XML) can be much more efficient than parsing into a data structure.</dd></dl>
 
-h3. Support for Dynamic Languages
+h2. Support for Dynamic Languages
 
 The dynamic nature of upb is especially useful in the context of dynamic or interpreted languages.  upb is specifically designed to be an ideal target for dynamic language extensions.
 
