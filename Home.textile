@@ -8,7 +8,7 @@ upb is written in ~5000 sloc of C, and compiles to ~30kb of object code on x86.
 
 h2. Why Protocol Buffers?
 
-Protocol Buffers provide language-independent data structures with built in reflection and an efficient serialization format.
+Protocol Buffers are an excellent platform for data processing and interchange.  They take all the best parts of JSON, XML, and UNIX and leave out all of the bad parts.  They can be as easy to use as JSON, as versatile as UNIX pipes, as explicit as XML-Schema, while being more efficient in both CPU and memory.  They can be human-readable when you want (and can even use JSON as their on-the-wire format), binary and extremely compact when you need.  And all of this can be implemented in a very small library (<50kb of object code).
 
 Using Protocol Buffers, you can define your schema using a simple syntax:
 <pre><code>message Person {
@@ -21,10 +21,10 @@ Using Protocol Buffers, you can define your schema using a simple syntax:
   optional Gender gender = 3;
 }</code></pre>
 
-You can then create structures of this type in any language that has protocol buffer support.  These structures can be very efficiently serialized and deserialized into either binary or text formats.  They can also be passed from one language to another in the same process *without* a serialization/deserialization step.  In this way, protocol buffers can be used to pass potentially large amounts of data between languages in the same process efficiently.
+You can then create structures of this type in any language that has protocol buffer support.  These structures can be very efficiently serialized and deserialized into either binary or text formats.
 
-* **vs JSON**: the protocol buffer schema is explicit, as opposed to JSON where messages can have arbitrary keys that map to any kind of value.  Protocol Buffers (properly implemented) are more efficient in-memory, since they are stored as offset-based structures instead of hash tables.  The Protocol Buffers text format is roughly comparable to JSON.  The Protocol Buffers binary serialization format is significantly smaller than JSON, but is not human readable.  
-* **vs XML**: Protocol Buffers have a data model that more cleanly maps to programming languages (no special "DOM" API is required).  Protocol Buffers are significantly more efficient both on the wire and in memory.  Protocol Buffers integrate data types and a schema at the lowest level, instead of layering it on top of XML using technologies like XML Schema.
+* **vs JSON**: the protocol buffer schema is explicit, as opposed to JSON where messages can have arbitrary keys that map to any kind of value.  Protocol Buffers and JSON can interoperate nicely; you can serialize a Protocol Buffer structure to JSON and parse from JSON.  Protocol Buffers (properly implemented) are more efficient in-memory, since they are stored as offset-based structures instead of hash tables.  The Protocol Buffers text format is roughly comparable to JSON.  The Protocol Buffers binary serialization format is significantly smaller than JSON, but is not human readable.  
+* **vs XML**: Protocol Buffers have a data model that more cleanly maps to programming languages (no special "DOM" API is required).  Protocol Buffers are significantly more efficient both on the wire and in memory.  Protocol Buffers integrate data types and a schema at the lowest level, instead of layering it on top of XML using technologies like XML Schema.  Protocol Buffers are significantly less complex than the XML stack.
 
 h2. Why another Protocol Buffers implementation?
 
