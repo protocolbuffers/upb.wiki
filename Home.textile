@@ -49,7 +49,7 @@ upb was designed with the belief that protobuf parsing <strong>without code gene
 
 upb supports both interpreted, table-based parsing and a JIT compiler that generates machine code at runtime.  Benchmarks indicate that the table-based parser is roughly 70% the speed of proto2's generated code.  The JIT compiler is on the order of 3x the speed of proto2's generated code.  For more details, see: "upb status and preliminary performance numbers":http://blog.reverberate.org/2011/04/25/upb-status-and-preliminary-performance-numbers/
 
-.h3 Stream-based parsing (decoupling parsing from in-memory representations)
+h3. Stream-based parsing (decoupling parsing from in-memory representations)
 
 upb's core parsing and serialization interfaces are streaming.  You register some callbacks with the parser and the parser calls those callbacks as individual values are parsed.  It's comparable to SAX in the XML world, whereas proto2 is comparable to DOM.
 
@@ -57,7 +57,9 @@ This might not seem too important, since most applications aren't truly streamin
 
 Even C++ users might already have a class hierarchy that they want to serialize directly instead of having to copy it all into a protobuf first.  They might want to store a map as std::map instead of an array of key,value pairs.  Any of this is possible with streaming interfaces.
 
-.h3 Flexible, minimal design
+For more information about upb's streaming interface, see https://github.com/haberman/upb/wiki/Design-and-API
+
+h3. Flexible, minimal design
 
 The upb design has been refined for over two years to maximize flexibility and performance while staying as small as possible.
 
