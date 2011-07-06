@@ -8,7 +8,7 @@ upb is written in ~5000 sloc of C, and compiles to ~30kb of object code on x86.
 
 h2. Why Protocol Buffers?
 
-Protocol Buffers are an excellent platform for data processing and interchange.  They take all the best parts of JSON, XML, and UNIX and leave out all of the bad parts.  They can be as easy to use as JSON, as versatile as UNIX pipes, as explicit as XML-Schema, while being more efficient in both CPU and memory.  They can be human-readable when you want (and can even use JSON as their on-the-wire format), binary and extremely compact when you need.  And all of this can be implemented in a very small library (<50kb of object code).
+Protocol Buffers are an excellent platform for data processing and interchange.  They take all the best parts of JSON, XML, and UNIX pipes and leave out all of the bad parts.  They can be as easy to use as JSON, as versatile as UNIX pipes, as explicit as XML-Schema, while being more efficient in both CPU and memory.  They can be human-readable when you want (and can even use JSON as their on-the-wire format), binary and extremely compact when you need.  And all of this can be implemented in a very small library (<50kb of object code).
 
 Using Protocol Buffers, you can define your schema using a simple syntax:
 <pre><code>message Person {
