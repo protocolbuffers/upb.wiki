@@ -47,9 +47,7 @@ Code generation can achieve high speeds, but also has a high cost:
 
 upb was designed with the belief that protobuf parsing <strong>without code generation</strong> could achieve speeds comparable to code generation.  If this can be achieved, we can avoid the drawbacks of code generation.  Programs need only compile the upb core (<50k object code), and all .proto files can be loaded at runtime as they are needed.
 
-Current benchmarks indicate that upb is never slower than 70% the speed of the official release of protobufs (with the official release doing code generation and upb dynamically loading .proto types).  In some tests, the speed difference is even less.
-
-Even if upb can't achieve 100% the speed of code generation in an apples-to-apples comparison, upb can come out ahead by offering the flexibility to perform optimizations that are not easy or practical with current code generation approaches.  The most significant examples are:
+upb supports both interpreted, table-based parsing and a JIT compiler that generates machine code at runtime.  Benchmarks indicate that the table-based parser is roughly 70% the speed of proto2's generated code.  The JIT compiler is on the order of 3x the speed of proto2's generated code.  For more details, see: "upb status and preliminary performance numbers":http://blog.reverberate.org/2011/04/25/upb-status-and-preliminary-performance-numbers/
 
 <dl><dt>Skipping fields/submesages you don't need.</dt>
 <dd>The protobuf format makes it possible to skip submessages very efficiently.  If you are only reading a small portion of a large, nested protobuf, you can get the fields you need in orders of magnitude less time than it would take to parse the whole thing.</dd>
