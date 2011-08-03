@@ -1,6 +1,16 @@
-upb does not provide a standard in-memory format.  In other words, there is no common upb_msg type that each language wraps.  Instead, there is a facility that allows users to define their own memory format that upb can parse into and serialize from without having to know how the memory management works.  This allows upb to be easily integrated into other memory management and threading schemes, while still providing the fastest possible parsing.
+There are two possible models for exposing protobuf message objects to high-level languages.  Using Python as an example, the two options are:
 
-Here are the many considerations that go into the design of an in-memory format; if we provided a standard message format we would need to make decisions on all of these points, but these decisions would favor some applications over others.
+# Store the protobuf data directly in Python objects for the target VM/interpreter, using Python's built-in memory-management and threading semantics.  upb's parser creates/modifies Python objects, but Python handles refcounting and freeing.
+
+# Define a standard message object (in C) that includes memory management and threading semantics.  The Python objects then wrap this standard message type.  The Python object is only a single pointer to the C message type.  When the Python object is collected, it unref's the C message object, which must have a separate refcounting (or garbage collection) scheme of its own.
+
+(1) is simpler and more "native" from a Python perspective.  It makes the Python protobuf objects behave more like regular Python objects.  The main downside is that messages cannot be shared across languages (you have to serialize/deserialize first) any C++/SWIG code that wants to create/manipulate these messages has to use Python APIs for doing so.
+
+(2) ends up being a lot more complicated and less "native."  Worse, it requires you to define a memory management and threading model that can interoperate with lots of different interpreters/VMs both gracefully and efficiently.  You also end up having two parallel trees of message instances: the instances in C and the high-level language instances that wrap them.
+
+upb previously did (2), but now favors (1).  (2) is still possible -- someone could still define a standard message type that could be shared across languages if it was worth the trouble, but for the moment it doesn't appear to be worth it.
+
+Here are the considerations that go into defining a "one size fits all" C message object:
 
 <dl><dt>self describing?</dt>
 <dd>Given a message, should we be able to determine its type?  This capability is extremely useful, but costs one extra pointer per message and per array.  In all but the most memory constrained situations this cost will be worthwhile.  It is important to point out, however, that this overhead can be significant in the case of small messages.  If a message had nothing but an @int32@ in it, the overhead would be 200% on a 64-bit machine.</dd>
