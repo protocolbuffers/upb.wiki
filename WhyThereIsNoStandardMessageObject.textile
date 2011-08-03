@@ -2,7 +2,7 @@ There are two possible models for exposing protobuf message objects to high-leve
 
 # Store the protobuf data directly in Python objects for the target VM/interpreter, using Python's built-in memory-management and threading semantics.  upb's parser creates/modifies Python objects, but Python handles refcounting and freeing.
 
-# Define a standard message object (in C) that includes memory management and threading semantics.  The Python objects then wrap this standard message type.  The Python object is only a single pointer to the C message type.  When the Python object is collected, it unref's the C message object, which must have a separate refcounting (or garbage collection) scheme of its own.
+# Define a standard message object (in C) that includes memory management and threading semantics.  The Python objects then wrap this standard message type, and must do so in a way that respects this common set of memory management and threading semantics.  The Python object is only a single pointer to the C message type.  When the Python object is collected, it unref's the C message object (which must have a separate refcounting (or garbage collection) scheme of its own).
 
 (1) is simpler and more "native" from a Python perspective.  It makes the Python protobuf objects behave more like regular Python objects.  The main downside is that messages cannot be shared across languages (you have to serialize/deserialize first) any C++/SWIG code that wants to create/manipulate these messages has to use Python APIs for doing so.
 
