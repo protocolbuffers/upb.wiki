@@ -51,9 +51,9 @@ upb was designed with the belief that protobuf parsing <strong>without code gene
 
 upb supports both interpreted, table-based parsing and a JIT compiler that generates machine code at runtime.  Benchmarks indicate that the table-based parser is roughly 70% the speed of proto2's generated code.  The JIT compiler is on the order of 3x the speed of proto2's generated code.  For more details, see: "upb status and preliminary performance numbers":http://blog.reverberate.org/2011/04/25/upb-status-and-preliminary-performance-numbers/
 
-h2. Stream-based parsing (decoupling parsing from in-memory representations)
+h2. Event-based parsing (decoupling parsing from in-memory representations)
 
-upb's core parsing and serialization interfaces are streaming.  You register some callbacks with the parser and the parser calls those callbacks as individual values are parsed.  It's comparable to SAX in the XML world, whereas proto2 is comparable to DOM.
+upb's core parsing and serialization interfaces are event-based.  You register some callbacks with the parser and the parser calls those callbacks as individual values are parsed.  It's comparable to SAX in the XML world, whereas proto2 is comparable to DOM.
 
 This might not seem too important, since most applications aren't truly streaming.  The key point about stream parsing is that **it decouples parsers/serializers from in-memory representations**.  This makes upb far more flexible than a DOM-based parser, because you can use it with whatever in-memory representation is most convenient.  For dynamic language extensions, it might be much more convenient to put the data in a native object for that interpreter/VM and let the interpreter/VM handle synchronization and memory management.  This can yield a much more "native" feeling extension than one that just wraps generated C++ classes, and has to respect their memory management and threading scheme.
 
