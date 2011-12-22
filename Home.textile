@@ -4,7 +4,7 @@
 
 μpb (or more commonly, "upb") is an implementation of the <a href="http://code.google.com/apis/protocolbuffers/">Protocol Buffers</a> serialization format released by Google in mid-2008.  The Greek letter mu (μ) is the SI prefix for "micro", which reflects the goal of keeping upb as small as possible while providing a great deal of flexibility and functionality.
 
-upb is written in ~5000 sloc of C, and compiles to ~30kb of object code on x86.
+upb is written in ~5000 sloc of C, and compiles to ~50kb of object code on x86.
 
 h2. Why Protocol Buffers?
 
