@@ -108,3 +108,12 @@ On the other hand, allowing reparenting opens some cans of worms:
   x = msg2.foo.bar  # Read only, won't serialize msg2.foo.
   msg3.foo = msg2.foo  # Should msg3.foo be serialized, since it was explicitly assigned?
 ```
+
+Another issue: if the implicitly-created submessage has a field set but is later cleared, should the submessage be serialized?
+
+```python
+  msg = MyMessage()
+  msg.foo.bar = 5            # The write will cause foo to be serialized.
+  msg.foo.ClearField("bar")  # Now should foo be serialized?
+  msg.foo.Clear()            # How about now?
+```
