@@ -96,8 +96,9 @@ On the other hand, allowing reparenting opens some cans of worms:
 
 ```python
   # If I can reparent, I can create cycles, which must be detected as an error
-  # at serialization time.  It could be useful to create such cycles in some
-  # cases, but since they aren't serializable it might be better to disallow them.
+  # at serialization time (which would have a potentially noticeable cost).
+  # It could be useful to create such cycles in some cases, but since they
+  # aren't serializable it might be better to disallow them.
   msg.msg = msg
 
   x = msg.foo.bar  # Read only, won't serialize msg.foo.
