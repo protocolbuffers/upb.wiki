@@ -77,7 +77,7 @@ One other thing that dynamic language users expect is that they can "reparent" m
   msg.bar = bar   # Should we allow this?
 ```
 
-Should we allow this kind of reparenting or not?  There are pros and cons.  The pros are convenience and efficiency, as well as 
+Should we allow this kind of reparenting or not?  There are pros and cons.  The pros are convenience and efficiency, as well as composability:
 
 ```python
   # If I'm composing a message reparenting lets me compose the sub-parts in a more
@@ -96,7 +96,7 @@ On the other hand, allowing reparenting opens some cans of worms:
 
 ```python
   # If I can reparent, I can create cycles, which must be detected as an error
-  # at serialization time (which would have a potentially noticeable cost).
+  # at serialization time (which would have a potentially significant cost).
   # It could be useful to create such cycles in some cases, but since they
   # aren't serializable it might be better to disallow them.
   msg.msg = msg
@@ -104,3 +104,7 @@ On the other hand, allowing reparenting opens some cans of worms:
   x = msg.foo.bar  # Read only, won't serialize msg.foo.
   foo = msg.foo
   foo.bar = 5      # Write of foo, now msg.foo will be serialized, is this unexpected?
+
+  x = msg2.foo.bar  # Read only, won't serialize msg2.foo.
+  msg3.foo = msg2.foo  # Should msg3.foo be serialized, since it was explicitly assigned?
+```
