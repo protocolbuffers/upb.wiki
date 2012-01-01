@@ -154,7 +154,7 @@ However, there is still the question of whether we can reuse submessage objects 
   msg.ParseFromString(...)
   msg.Clear()
   # It's safe for msg to cache any submessages that were created,
-  # because no other reference to them was taken (its refcount
+  # because no other reference to them was taken (their refcount
   # will be 1).
 
   msg.ParseFromString(...)
