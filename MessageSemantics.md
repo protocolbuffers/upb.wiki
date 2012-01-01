@@ -106,7 +106,10 @@ On the other hand, allowing reparenting opens some cans of worms:
   foo.bar = 5      # Write of foo, now msg.foo will be serialized, is this unexpected?
 
   x = msg2.foo.bar  # Read only, won't serialize msg2.foo.
-  msg3.foo = msg2.foo  # Should msg3.foo be serialized, since it was explicitly assigned?
+  # Should msg3.foo be serialized, since it was explicitly assigned?
+  # Or should msg3.foo *not* be serialized, since msg2.foo was
+  # not written to?
+  msg3.foo = msg2.foo  
 ```
 
 Another issue: if the implicitly-created submessage has a field set but is later cleared, should the submessage be serialized?
@@ -116,4 +119,64 @@ Another issue: if the implicitly-created submessage has a field set but is later
   msg.foo.bar = 5            # The write will cause foo to be serialized.
   msg.foo.ClearField("bar")  # Now should foo be serialized?
   msg.foo.Clear()            # How about now?
+```
+
+## Semantics of submessages after Clear()
+
+In C++, Clear() semantically deletes all submessages so keeping references to them after Clear() is illegal.  (In practice the submessages are often cached for performance, but this is just an implementation detail and cannot be relied on).
+
+```cpp
+  // C++ examples:
+  MyMessage msg;
+  msg.ParseFromString(...);
+  const MyFooMessage& foo = msg.foo();
+  msg.Clear();  // Referencing foo is illegal now and may crash!
+```
+
+In garbage-collected languages however, this behavior is not acceptable; client code should not be able to crash the interpreter/runtime by simply misusing an API.
+
+```python
+  # Python example:
+  msg = MyMessage()
+  msg.ParseFromString(...)
+  foo = msg.foo
+  msg.Clear()
+  func(foo.bar)  # foo must still be a valid reference; must not crash!
+```
+
+Because of this, it's easiest to let the interpreter/runtime's own GC collect submessage objects instead of deleting them explicitly in Clear() or in the parent's destructor or finalizer.
+
+However, there is still the question of whether we can reuse submessage objects as an optimization, like C++ does.  For reference-counted interpreters/runtimes we can safely perform this optimization, because we can know whether there are any other references to our cached object.
+
+```python
+  # Python example:
+  msg = MyMessage()
+  msg.ParseFromString(...)
+  msg.Clear()
+  # It's safe for msg to cache any submessages that were created,
+  # because no other reference to them was taken (its refcount
+  # will be 1).
+
+  msg.ParseFromString(...)
+  # This increases msg.foo's refcount by 1:
+  foo = msg.foo
+  msg.Clear()
+  # It is NOT safe to cache/reuse msg.foo, because we have a
+  # separate reference on foo (its refcount is 2).  If we
+  # cached it then a subsequent call to msg.ParseFromString()
+  # would change foo's value which is unexpected.
+```
+
+However in interpreters/runtimes that do *not* use reference counting, it is not safe to perform this optimization because there is no way to know that another reference has been taken on the submessage.
+
+```lua
+  -- Hypothetical Lua example:
+  msg = MyMessage()
+  msg:ParseFromString()
+  -- Another reference has been taken on msg.foo, but there is
+  -- no way to detect this!
+  foo = msg.foo
+  msg:Clear()
+  -- Unsafe to cache any submessage objects, because we don't
+  -- know if references on them have been taken or not!
 ```
