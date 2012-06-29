@@ -21,7 +21,7 @@ A coding that is more efficient to encode/decode puts all length information in 
   ...
   1111 1111 [8 bytes] -> [8 bytes]</pre>
 
-This encoding has exactly the same bit density as the existing varint decoding (except when all 64 bits are used, in which case it uses only 9 bytes instead of 10), but since all the length information is encoded in the first byte, the decoder doesn't need to look at or branch on the subsequent bytes; it only needs to copy them.  This would significantly increase efficiency.
+This encoding has exactly the same bit density as the existing varint decoding (except when all 64 bits are used, in which case it uses only 9 bytes instead of 10), but since all the length information is encoded in the first byte, the decoder doesn't need to look at or branch on the subsequent bytes; it only needs to copy them.  Also, with this encoding there is no need to shift the data for every byte; since the raw data is not interleaved with continuation bits, the data can be decoded with a single load and bitwise-AND.  The combination of these two factors would significantly increase encoding and decoding efficiency.
 
 h2. Eliminate variations in types (eg. int32 vs. sint32 vs. sfixed32)
 
