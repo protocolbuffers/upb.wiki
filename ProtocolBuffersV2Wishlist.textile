@@ -13,18 +13,15 @@ This coding is good in terms of bit density (it takes @b / 7 + 1@ bytes to encod
 # When decoding, you don't get the information up-front about how many bytes there will be.  You have to branch on every input byte.  (This isn't strictly true, but the workarounds hurt the common case).
 # When encoding or decoding, you have to perform a nontrivial transformation to either insert or remove the continuation bits.
 
-A coding that is more efficient to encode/decode would be a delimited encoding, which first specifies the total number of bytes, then contains the bytes of the integer verbatim.
+A coding that is more efficient to encode/decode puts all length information in the first byte, like UTF-8:
 
-<pre>  0000 0001 aaaa aaaa -> aaaa aaaa
-  0000 0010 aaaa aaaa bbbb bbbb -> aaaa aaaa bbbb bbbb</pre>
+<pre>  0aaa aaaa -> 0aaa aaaa
+  10aa aaaa bbbb bbbb -> 00aa aaaa bbbb bbbb
+  110a aaaa bbbb bbbb cccc cccc -> 000a aaaa bbbb bbbb cccc cccc
+  ...
+  1111 1111 [8 bytes] -> [8 bytes]</pre>
 
-This encoding addresses both of the above problems.  Unfortunately, this encoding is quite wasteful because 5 of the first 8 bits will never be set (the varint will be at most 8 bytes, and "8" takes 3 bits to encode).  Also, this encoding is a bit front-loaded, because we pay up-front for all of the length bits, instead of paying as we go.  This means that small numbers have worse bit density with this format.  The overall bit density of this encoding is @(b + 7) / 8 + 1@.  This is equal or worse than the existing scheme in all but one case: a 64-bit integer takes only 9 bytes with delimited encoding, but 10 bytes with the existing encoding.
-
-Comparing the space efficiency of the existing encoding with delimited encoding, you can see the trade-offs in bit density.  The blue series is the existing encoding, green is a naive delimited encoding.
-
-!http://www.reverberate.org/images/BytesToEncode.png!
-
-We can improve the bit density of delimited encoding by using those unused bits in the first byte above.  There are several ways to do this; choosing one of them would improve the encoding/decoding efficiency of Protocol Buffers while maintaining the bit density.
+This encoding has exactly the same bit density as the existing varint decoding (except when all 64 bits are used, in which case it uses only 9 bytes instead of 10), but since all the length information is encoded in the first byte, the decoder doesn't need to look at or branch on the subsequent bytes; it only needs to copy them.  This would significantly increase efficiency.
 
 h2. Eliminate variations in types (eg. int32 vs. sint32 vs. sfixed32)
 
