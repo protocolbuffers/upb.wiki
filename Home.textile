@@ -1,7 +1,3 @@
-<p align="center"><img src="http://www.reverberate.org/images/upb.png"></p>
-
-<br>
-
 μpb (or more commonly, "upb") is an implementation of the <a href="http://code.google.com/apis/protocolbuffers/">Protocol Buffers</a> serialization format released by Google in mid-2008.  The Greek letter mu (μ) is the SI prefix for "micro", which reflects the goal of keeping upb as small as possible while providing a great deal of flexibility and functionality.
 
 upb is written in ~5000 sloc of C, and compiles to ~50kb of object code on x86.
@@ -45,7 +41,7 @@ Code generation can achieve high speeds, but also has a high cost:
 <dt>There is an extra step in your edit/compile/run cycle</dt>
 <dd>Or worse, if you didn't have an edit/compile/run cycle before (like with interpreted languages), you do now.</dd>
 <dt>The generated code is inflexible</dt>
-<dd>Generated code achieves it speed by compiling for one very specific configuration.  In other words, it takes all your decisions about how you want to parse and fixes them at compile time.  This means that the generated code is only good for one very specific purpose.  Want to change the set of fields you care about?  Recompile.  Want to reference the input strings instead of copying them?  Recompile.  Want to do callback-based parsing instead of parsing into the stock data structures?  Recompile.</dd></dl>
+<dd>Generated code achieves its speed by compiling for one very specific configuration.  In other words, it takes all your decisions about how you want to parse and fixes them at compile time.  This means that the generated code is only good for one very specific purpose.  Want to change the set of fields you care about?  Recompile.  Want to reference the input strings instead of copying them?  Recompile.  Want to do callback-based parsing instead of parsing into the stock data structures?  Recompile.</dd></dl>
 
 upb was designed with the belief that protobuf parsing <strong>without code generation</strong> could achieve speeds comparable to code generation.  If this can be achieved, we can avoid the drawbacks of code generation.  Programs need only compile the upb core (<50k object code), and all .proto files can be loaded at runtime as they are needed.
 
