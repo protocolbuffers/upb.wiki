@@ -26,7 +26,7 @@ UPB_DECLARE_TYPE(upb::Foo, upb_foo);
 // provide all method documentation in the C++ class, since the class/method
 // syntax is nicer to read than the bare functions of C.
 
-UPB_DEFINE_TYPE0(upb::Foo,
+UPB_DEFINE_CLASS(upb::Foo,
  public:
   // Method documentation for DoBar().
   void DoBar(int32_t x);
@@ -36,11 +36,11 @@ UPB_DEFINE_TYPE0(upb::Foo,
 
  private:
 ,
-UPB_DEFINE_CMEMBERS0(
+UPB_DEFINE_STRUCT(
   // In C++, these members will be part of the C++ class, but private.
   // In C, these will be members of the struct.
   int32_t private_member;
-)};
+));
 
 UPB_BEGIN_EXPORT_C
 
@@ -111,7 +111,7 @@ namespace upb { class Bar; }
 
 UPB_DECLARE_TYPE(upb::Bar, upb_bar);
 
-UPB_DEFINE_TYPE1(upb::Bar, upb::Foo,
+UPB_DEFINE_CLASS(upb::Bar, upb::Foo,
  public:
   // Methods from upb::Foo.  We have to duplicate these explicitly.
   void DoBar(int32_t x);
@@ -120,7 +120,7 @@ UPB_DEFINE_TYPE1(upb::Bar, upb::Foo,
   // New methods for upb::Bar.
   void Run();
 ,
-UPB_DEFINE_CMEMBERS(upb_bar, upb_foo
+UPB_DEFINE_STRUCT(upb_bar, upb_foo,
   // For C and C++, a member "upb_foo base" will automatically be inserted.
   int32_t bar_data;
 )};
