@@ -13,7 +13,7 @@ This scheme is implemented with macros.  An example of these macros is given bel
 namespace upb { class Foo; }
 #endif
 
-UPB_DEFINE_TYPE(upb::Foo, upb_foo);
+UPB_DECLARE_TYPE(upb::Foo, upb_foo);
 
 // Here is the actual definition of the class/struct.  In C++ we get a class
 // called upb::Foo and in C we get a struct called "struct upb_foo", but both
@@ -109,7 +109,7 @@ derived have members).  So instead the macros implement inheritance manually:
 namespace upb { class Bar; }
 #endif
 
-UPB_DEFINE_TYPE(upb::Bar, upb_bar);
+UPB_DECLARE_TYPE(upb::Bar, upb_bar);
 
 UPB_DEFINE_TYPE1(upb::Bar, upb::Foo,
  public:
