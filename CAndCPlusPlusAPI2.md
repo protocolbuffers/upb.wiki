@@ -145,6 +145,7 @@ inline bool Bar::IsSpicy() const { return upb_bar_isspicy(this); }
 inline void Bar::Run() { return upb_bar_run(this); }
 }
 #endif
+```
 
 Now, in addition to being able to use upb::Bar, you can upcast it to a Foo using `upb::upcast()`:
 
