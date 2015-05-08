@@ -36,7 +36,7 @@ UPB_DEFINE_CLASS(upb::Foo,
 
  private:
 ,
-UPB_DEFINE_STRUCT(
+UPB_DEFINE_STRUCT(upb_foo,
   // In C++, these members will be part of the C++ class, but private.
   // In C, these will be members of the struct.
   int32_t private_member;
